@@ -258,9 +258,9 @@ export default function AbishekAIIntroScene({ onContinue }) {
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6 bg-[#040108] text-white overflow-hidden select-none font-sans">
-      {/* 1. Cinematic Ambient Background Glows */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-purple-700/20 blur-[140px] pointer-events-none animate-pulse" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-rose-600/20 blur-[150px] pointer-events-none animate-pulse [animation-delay:1.5s]" />
+      {/* 1. Cinematic Ambient Background Glows (GPU radial-gradients without heavy blur filters) */}
+      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(126,34,206,0.22)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(225,29,72,0.22)_0%,transparent_70%)] pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(88,28,135,0.15)_0%,transparent_70%)] pointer-events-none" />
 
       {/* Floating Sparkles */}

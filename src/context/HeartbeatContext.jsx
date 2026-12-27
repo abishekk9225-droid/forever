@@ -92,19 +92,45 @@ export function useHeartbeat() {
 // ============================================================================
 
 export const HeartbeatVisualSync = React.memo(function HeartbeatVisualSync() {
-  const [currentBPM, setCurrentBPM] = useState(54);
-  const [pulseState, setPulseState] = useState('IDLE'); // 'IDLE' | 'LUB' | 'DUB'
+  const vignetteRef = useRef(null);
+  const auraRef = useRef(null);
+  const sparklesRef = useRef(null);
 
   useEffect(() => {
     let idleTimer = null;
 
     const unsubscribe = globalHeartbeatEngine.subscribeBeat((type, bpm) => {
-      setCurrentBPM(Math.round(bpm));
-      setPulseState(type);
+      const normalizedScale = Math.min(1.0, Math.max(0.1, (Math.round(bpm) - 50) / 95));
+      const isLub = type === 'LUB';
+      const isDub = type === 'DUB';
+
+      if (vignetteRef.current) {
+        vignetteRef.current.style.opacity = isLub ? String(0.35 + normalizedScale * 0.65) : '0.15';
+        vignetteRef.current.style.transform = isLub ? `scale(${1 + normalizedScale * 0.015})` : 'scale(1)';
+      }
+
+      if (auraRef.current) {
+        auraRef.current.style.opacity = isLub ? String(0.35 + normalizedScale * 0.65) : '0.15';
+        auraRef.current.style.transform = isLub ? `translate(-50%, -50%) scale(${1 + normalizedScale * 0.35})` : 'translate(-50%, -50%) scale(0.85)';
+      }
+
+      if (sparklesRef.current) {
+        sparklesRef.current.style.opacity = isDub ? String(0.75 + normalizedScale * 0.25) : '0.2';
+      }
 
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
-        setPulseState('IDLE');
+        if (vignetteRef.current) {
+          vignetteRef.current.style.opacity = '0.15';
+          vignetteRef.current.style.transform = 'scale(1)';
+        }
+        if (auraRef.current) {
+          auraRef.current.style.opacity = '0.15';
+          auraRef.current.style.transform = 'translate(-50%, -50%) scale(0.85)';
+        }
+        if (sparklesRef.current) {
+          sparklesRef.current.style.opacity = '0.2';
+        }
       }, 140);
     });
 
@@ -114,48 +140,41 @@ export const HeartbeatVisualSync = React.memo(function HeartbeatVisualSync() {
     };
   }, []);
 
-  // Normalized intensity from 0.05 to 1.0 based on currentBPM (52 to 145)
-  const normalizedScale = Math.min(1.0, Math.max(0.1, (currentBPM - 50) / 95));
-  const isLub = pulseState === 'LUB';
-  const isDub = pulseState === 'DUB';
-
   return (
-    <div className="fixed inset-0 pointer-events-none z-[12] overflow-hidden select-none will-change-transform">
-      {/* Subtle Screen-Edge Vignette Breathing on LUB */}
+    <div className="fixed inset-0 pointer-events-none z-[12] overflow-hidden select-none">
+      {/* Subtle Screen-Edge Vignette Breathing on LUB (GPU opacity/transform only) */}
       <div
-        className="absolute inset-0 transition-all duration-200 ease-out will-change-transform"
+        ref={vignetteRef}
+        className="absolute inset-0 transition-[opacity,transform] duration-200 ease-out will-change-[opacity,transform]"
         style={{
-          boxShadow: isLub
-            ? `inset 0 0 ${80 + normalizedScale * 120}px rgba(244, 63, 94, ${0.12 + normalizedScale * 0.28})`
-            : `inset 0 0 50px rgba(244, 63, 94, 0.04)`,
-          transform: isLub ? `scale(${1 + normalizedScale * 0.02})` : 'scale(1)',
+          opacity: 0.15,
+          background: 'radial-gradient(circle at center, transparent 55%, rgba(244, 63, 94, 0.32) 100%)',
         }}
       />
 
-      {/* Gentle Center Heart Ambient Aura */}
+      {/* Gentle Center Heart Ambient Aura (static radial-gradient, GPU transform/opacity only) */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-200 ease-out pointer-events-none will-change-transform"
+        ref={auraRef}
+        className="absolute top-1/2 left-1/2 rounded-full transition-[opacity,transform] duration-200 ease-out pointer-events-none will-change-[opacity,transform]"
         style={{
-          width: isLub ? `${350 + normalizedScale * 250}px` : `${280 + normalizedScale * 180}px`,
-          height: isLub ? `${350 + normalizedScale * 250}px` : `${280 + normalizedScale * 180}px`,
-          background: `radial-gradient(circle, rgba(244, 63, 94, ${
-            isLub ? 0.08 + normalizedScale * 0.16 : 0.03
-          }) 0%, transparent 70%)`,
-          filter: 'blur(60px)',
+          width: '460px',
+          height: '460px',
+          opacity: 0.15,
+          transform: 'translate(-50%, -50%) scale(0.85)',
+          background: 'radial-gradient(circle, rgba(244, 63, 94, 0.22) 0%, rgba(244, 63, 94, 0.06) 40%, transparent 70%)',
         }}
       />
 
       {/* Subtle Floating Sparkle Dots Brightening on DUB */}
       <div
-        className="absolute inset-0 transition-opacity duration-150 ease-out pointer-events-none"
-        style={{
-          opacity: isDub ? 0.75 + normalizedScale * 0.25 : 0.2,
-        }}
+        ref={sparklesRef}
+        className="absolute inset-0 transition-opacity duration-150 ease-out pointer-events-none will-change-[opacity]"
+        style={{ opacity: 0.2 }}
       >
-        <div className="absolute top-[20%] left-[15%] w-1.5 h-1.5 rounded-full bg-pink-300 blur-[0.5px]" />
-        <div className="absolute top-[35%] right-[18%] w-2 h-2 rounded-full bg-rose-400 blur-[0.5px]" />
-        <div className="absolute bottom-[28%] left-[22%] w-1.5 h-1.5 rounded-full bg-pink-200 blur-[0.5px]" />
-        <div className="absolute bottom-[20%] right-[25%] w-2 h-2 rounded-full bg-rose-300 blur-[0.5px]" />
+        <div className="absolute top-[20%] left-[15%] w-1.5 h-1.5 rounded-full bg-pink-300" />
+        <div className="absolute top-[35%] right-[18%] w-2 h-2 rounded-full bg-rose-400" />
+        <div className="absolute bottom-[28%] left-[22%] w-1.5 h-1.5 rounded-full bg-pink-200" />
+        <div className="absolute bottom-[20%] right-[25%] w-2 h-2 rounded-full bg-rose-300" />
       </div>
     </div>
   );

@@ -137,7 +137,7 @@ class UnifiedAudioEngine {
       let currentCandidateIdx = 0;
       const audio = new Audio(candidates[0]);
       audio.loop = true;
-      audio.preload = 'auto';
+      audio.preload = 'metadata';
 
       // Fallback element volume: calibrated for clear background music
       if (id === 'intro') {
@@ -1035,9 +1035,14 @@ class UnifiedAudioEngine {
 
   // Lookahead Scheduler for Heartbeat (Every 35ms, schedules next 120ms)
   scheduleLoop() {
-    if (!this.audioCtx) return;
+    if (!this.audioCtx || this.audioCtx.state !== 'running') return;
 
     const now = this.audioCtx.currentTime;
+
+    // Prevent catch-up oscillator storm if tab was backgrounded or main thread paused
+    if (this.nextBeatTime < now - 0.5) {
+      this.nextBeatTime = now + 0.05;
+    }
 
     // Smooth BPM and Volume interpolation
     this.currentBPM += (this.targetBPM - this.currentBPM) * 0.08;

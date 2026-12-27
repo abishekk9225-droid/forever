@@ -296,7 +296,7 @@ export default function LoveStoryOpeningScene({ onComplete }) {
             repeat: Infinity,
             repeatType: 'reverse',
           }}
-          className="absolute inset-0 w-full h-full"
+          className="absolute inset-0 w-full h-full will-change-transform"
         >
           <img
             src="/for.jpg"
@@ -436,7 +436,7 @@ export default function LoveStoryOpeningScene({ onComplete }) {
               <div className="w-full max-w-2xl px-6 py-6 sm:px-10 sm:py-8 rounded-3xl bg-black/25 sm:bg-black/20 backdrop-blur-sm sm:backdrop-blur-md border border-rose-400/25 shadow-[0_8px_32px_rgba(0,0,0,0.35)] relative overflow-hidden">
                 {/* Subtle Card Glow Highlights */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 rounded-full bg-gradient-to-r from-transparent via-rose-400/60 to-transparent" />
-                <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-rose-500/10 blur-2xl pointer-events-none" />
+                <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full bg-[radial-gradient(circle,rgba(244,63,94,0.14)_0%,transparent_70%)] pointer-events-none" />
 
                 {PARAGRAPHS[currentStage]?.isSpecialHighlight ? (
                   /* SPECIAL MOMENT: "I want you in my entire life. ❤️" */
